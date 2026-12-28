@@ -1,0 +1,55 @@
+{
+  "app_aliases": {
+    "obs": "OBS Studio",
+    "obs studio": "OBS Studio",
+    "chrome": "Google Chrome",
+    "google chrome": "Google Chrome",
+    "edge": "Microsoft Edge",
+    "browser": "Microsoft Edge",
+    "discord": "Discord",
+    "spotify": "Spotify",
+    "vs code": "Visual Studio Code",
+    "vscode": "Visual Studio Code",
+    "code": "Visual Studio Code",
+    "notepad": "notepad.exe",
+    "calculator": "calc.exe",
+    "calc": "calc.exe",
+    "paint": "mspaint.exe",
+    "task manager": "taskmgr.exe",
+    "explorer": "explorer.exe",
+    "file explorer": "explorer.exe",
+    "terminal": "wt.exe",
+    "cmd": "cmd.exe",
+    "powershell": "powershell.exe",
+    "settings": "ms-settings:",
+    "vlc": "VLC media player",
+    "steam": "Steam",
+    "epic games": "Epic Games Launcher",
+    "photoshop": "Adobe Photoshop",
+    "premiere": "Adobe Premiere Pro",
+    "capcut": "CapCut",
+    "canva": "Canva"
+  },
+  "workflows": {
+    "streaming_setup": {
+      "description": "Prepares the laptop for live streaming: switches B.C. to eco mode, opens OBS Studio, YouTube Studio, and Discord, and can generate a stream thumbnail.",
+      "eco_mode": true,
+      "apps": ["OBS Studio", "Discord"],
+      "urls": ["https://studio.youtube.com"],
+      "thumbnail_default_title": "LIVE STREAM",
+      "thumbnail_default_subtitle": "JOIN NOW"
+    },
+    "gaming_mode": {
+      "description": "Minimizes assistant resource usage, unloads heavy AI models from GPU VRAM, and launches Discord.",
+      "eco_mode": true,
+      "apps": ["Discord"],
+      "urls": []
+    },
+    "coding_setup": {
+      "description": "Opens Visual Studio Code and GitHub for coding.",
+      "eco_mode": false,
+      "apps": ["Visual Studio Code"],
+      "urls": ["https://github.com"]
+    }
+  }
+}

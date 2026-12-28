@@ -1,0 +1,102 @@
+{
+  "assistant_name": "BC",
+  "engine": {
+    "host": "127.0.0.1",
+    "port": 11435,
+    "preferred_primary": "qwen3-4b",
+    "preferred_eco": "qwen3-4b",
+    "storage_budget_gb": 50.0,
+    "idle_unload_seconds": 30,
+    "cpu_threads": 4,
+    "kv_cache_quant": "q8_0"
+  },
+  "ui": {
+    "host": "127.0.0.1",
+    "port": 8765,
+    "title": "BC Assistant",
+    "width": 1200,
+    "height": 800
+  },
+  "start_awake": false,
+  "idle_sleep_seconds": 180,
+  "wake_phrases": [
+    "bc wake",
+    "b.c. wake",
+    "wake up bc",
+    "hey bc",
+    "ok bc",
+    "okay bc",
+    "bc wake up",
+    "wake bc",
+    "pc wake",
+    "be see wake",
+    "busy wake",
+    "dc wake"
+  ],
+  "sleep_phrases": [
+    "bc sleep",
+    "b.c. sleep",
+    "sleep bc",
+    "go to sleep",
+    "bc go to sleep",
+    "bc standby",
+    "pc sleep",
+    "be see sleep",
+    "busy sleep",
+    "dc sleep"
+  ],
+  "audio": {
+    "sample_rate": 16000,
+    "frame_ms": 32,
+    "pre_roll_ms": 420,
+    "silence_seconds_awake": 0.9,
+    "silence_seconds_sleep": 0.55,
+    "max_record_seconds": 45.0,
+    "min_speech_seconds": 0.25,
+    "vad_threshold": 0.45,
+    "vad_neg_threshold": 0.25,
+    "energy_multiplier": 2.2,
+    "min_rms_threshold": 160
+  },
+  "stt": {
+    "engine": "whisper",
+    "language": "en",
+    "whisper_model": "base",
+    "whisper_eco_model": "base",
+    "cpu_threads": 4
+  },
+  "tts": {
+    "engine": "kokoro",
+    "kokoro_voice": "af_heart",
+    "kokoro_speed": 1.05,
+    "cpu_threads": 2,
+    "sapi_rate": 185,
+    "sapi_volume": 1.0
+  },
+  "resources": {
+    "mode": "auto",
+    "high_gpu_util_percent": 55,
+    "min_free_vram_mb": 3200,
+    "high_cpu_percent": 78,
+    "eco_num_ctx": 1536,
+    "perf_num_ctx": 2048,
+    "eco_use_cpu_only": true,
+    "heavy_processes": [
+      "obs64.exe",
+      "obs32.exe",
+      "streamlabs obs.exe",
+      "xsplit.core.exe",
+      "adobe premiere pro.exe",
+      "afterfx.exe",
+      "resolve.exe",
+      "blender.exe",
+      "unrealengine.exe",
+      "valorant-win64-shipping.exe",
+      "cs2.exe",
+      "gta5.exe",
+      "cyberpunk2077.exe",
+      "eldenring.exe",
+      "fortniteclient-win64-shipping.exe"
+    ]
+  }
+}

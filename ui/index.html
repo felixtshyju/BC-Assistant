@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BC Assistant</title>
+  <link rel="icon" type="image/png" href="/bc_square.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <img src="/BC.png" class="brand-logo" alt="BC" />
+        <div>
+          <div class="brand-title">BC Assistant</div>
+          <div class="brand-sub">Personal Desktop Companion</div>
+        </div>
+      </div>
+
+      <div class="status-pills">
+        <div class="pill state-pill sleeping" id="statePill">Standby</div>
+        <div class="pill" id="modelPill">Memory: Idle (0 VRAM)</div>
+        <div class="pill" id="storagePill">Storage: --</div>
+      </div>
+
+      <div class="top-actions">
+        <div class="mode-switch" role="group" aria-label="Power Mode">
+          <button class="mode-btn active" data-mode="auto">Auto</button>
+          <button class="mode-btn" data-mode="performance">Balanced</button>
+          <button class="mode-btn" data-mode="eco">Power Saver</button>
+        </div>
+        <button class="btn btn-primary" id="btnWakeToggle">Wake BC</button>
+        <button class="btn" id="btnSeeScreen" title="Check what is currently on screen">See Screen</button>
+        <button class="btn btn-soft-danger" id="btnInterrupt" title="Stop speaking">Stop</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <section class="card voice-card">
+          <div class="orb-wrap" id="orbClickTarget" title="Click to wake or sleep BC">
+            <canvas id="voiceOrb" width="210" height="210"></canvas>
+            <div class="orb-label">
+              <span id="orbStateText">Standby</span>
+              <small id="orbSubText">Say "BC wake"</small>
+            </div>
+          </div>
+
+          <div class="level-row">
+            <span>Input</span>
+            <div class="track"><div class="fill" id="micMeterFill"></div></div>
+          </div>
+          <div class="level-row">
+            <span>Voice</span>
+            <div class="track"><div class="fill fill-warm" id="ttsMeterFill"></div></div>
+          </div>
+        </section>
+
+        <section class="card metrics-card">
+          <div class="card-heading">System Health</div>
+          <div class="metric-row">
+            <span id="gpuName">GPU</span>
+            <strong id="gpuUtilText">--%</strong>
+          </div>
+          <div class="track"><div class="fill" id="gpuMeter"></div></div>
+
+          <div class="metric-row">
+            <span>VRAM</span>
+            <strong id="vramText">-- / -- MB</strong>
+          </div>
+          <div class="track"><div class="fill fill-violet" id="vramMeter"></div></div>
+
+          <div class="metric-row">
+            <span>CPU</span>
+            <strong id="cpuText">--%</strong>
+          </div>
+          <div class="track"><div class="fill" id="cpuMeter"></div></div>
+
+          <div class="metric-row">
+            <span>Memory</span>
+            <strong id="ramText">-- / -- GB</strong>
+          </div>
+          <div class="track"><div class="fill fill-green" id="ramMeter"></div></div>
+
+          <div class="metric-note" id="tierReasonText">Checking system...</div>
+        </section>
+
+        <section class="card actions-card">
+          <div class="card-heading">Quick Actions</div>
+          <div class="quick-grid">
+            <button class="chip-btn" data-cmd="prepare streaming setup">Streaming Setup</button>
+            <button class="chip-btn" data-cmd="run gaming mode">Gaming Mode</button>
+            <button class="chip-btn" data-cmd="take screenshot">Screenshot</button>
+            <button class="chip-btn" data-cmd="system status">System Check</button>
+            <button class="chip-btn" data-cmd="volume up">Volume +</button>
+            <button class="chip-btn" data-cmd="volume down">Volume -</button>
+          </div>
+        </section>
+      </aside>
+
+      <main class="main-panel">
+        <nav class="tabs">
+          <button class="tab-btn active" data-tab="chat">Assistant</button>
+          <button class="tab-btn" data-tab="thumbnails">Image &amp; Thumbnail Studio</button>
+          <button class="tab-btn" data-tab="knowledge">Notes &amp; Docs</button>
+          <button class="tab-btn" data-tab="workflows">Apps &amp; Routines</button>
+          <button class="tab-btn" data-tab="settings">Preferences</button>
+        </nav>
+
+        <!-- TAB 1: Assistant Conversation -->
+        <section class="tab-pane active" id="tab-chat">
+          <div class="chat-feed" id="chatFeed">
+            <div class="msg msg-system">
+              Hi, I'm <strong>BC</strong>. Say <strong>"BC wake"</strong> or type below whenever you need help.
+            </div>
+          </div>
+
+          <div class="composer">
+            <button class="btn btn-icon" id="btnMicToggle" title="Mute or unmute microphone" aria-label="Toggle microphone">
+              <svg id="micIconSvg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="22"></line>
+              </svg>
+            </button>
+            <input
+              type="text"
+              id="chatInput"
+              placeholder="Ask BC anything or give a command (e.g., 'Open Chrome', 'Close Notepad', 'Prepare streaming setup')..."
+              autocomplete="off"
+            />
+            <button class="btn btn-primary" id="btnSend">Send</button>
+          </div>
+        </section>
+
+        <!-- TAB 2: AI Image & Thumbnail Studio -->
+        <section class="tab-pane" id="tab-thumbnails">
+          <div class="split-grid">
+            <div class="card form-card">
+              <div class="card-heading">AI Image &amp; Thumbnail Generator</div>
+              <label>Describe what you want to create
+                <textarea
+                  id="aiPrompt"
+                  rows="4"
+                  placeholder="A dramatic cyberpunk gamer sitting in front of dual monitors with glowing blue neon lights, ultra detailed, cinematic lighting..."
+                ></textarea>
+              </label>
+              <div class="two-col">
+                <label>Style
+                  <select id="aiStyle">
+                    <option value="cinematic_thumbnail">YouTube Thumbnail</option>
+                    <option value="photorealistic">Photorealistic</option>
+                    <option value="digital_art">Digital Art</option>
+                    <option value="gaming">Gaming / Esports</option>
+                    <option value="none">Raw Prompt Only</option>
+                  </select>
+                </label>
+                <label>Size
+                  <select id="aiSize">
+                    <option value="1280x720">1280 &times; 720 (Thumbnail)</option>
+                    <option value="1024x1024">1024 &times; 1024 (Square)</option>
+                    <option value="768x1024">768 &times; 1024 (Portrait)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="two-col">
+                <label>Optional Title Overlay
+                  <input type="text" id="aiOverlayTitle" placeholder="LIVE NOW" />
+                </label>
+                <label>Optional Badge
+                  <input type="text" id="aiOverlayBadge" placeholder="EPISODE 1" />
+                </label>
+              </div>
+              <button class="btn btn-primary" id="btnGenerateAI">Generate AI Image</button>
+
+              <hr class="sep" />
+              <div class="card-heading">Instant Text-Only Thumbnail Card</div>
+              <div class="two-col">
+                <input type="text" id="thumbTitle" placeholder="Main headline..." />
+                <input type="text" id="thumbSub" placeholder="Subtitle..." />
+              </div>
+              <div class="two-col">
+                <input type="text" id="thumbBadge" value="LIVE STREAM" placeholder="Badge" />
+                <select id="thumbTheme">
+                  <option value="slate_blue">Slate Blue</option>
+                  <option value="cyber_neon">Neon Violet</option>
+                  <option value="fire_gaming">Warm Ember</option>
+                  <option value="clean_tech">Clean Emerald</option>
+                </select>
+              </div>
+              <button class="btn" id="btnMakeThumb">Create Quick Text Card</button>
+            </div>
+
+            <div class="card gallery-card">
+              <div class="gallery-header">
+                <div class="card-heading" style="margin-bottom:0">Created Images &amp; Thumbnails</div>
+                <button class="btn" id="btnRefreshGallery">Refresh</button>
+              </div>
+              <div class="thumb-grid" id="thumbGallery"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Notes & Docs -->
+        <section class="tab-pane" id="tab-knowledge">
+          <div class="split-grid">
+            <div class="card form-card">
+              <div class="card-heading">Add Notes for BC</div>
+              <label>Note Title
+                <input type="text" id="ragFilename" placeholder="stream_notes.md" />
+              </label>
+              <label>Content
+                <textarea id="ragContent" rows="8" placeholder="Add notes, scripts, preferences, or reference info..."></textarea>
+              </label>
+              <div class="row-actions">
+                <button class="btn btn-primary" id="btnSaveKnowledge">Save Note</button>
+                <button class="btn" id="btnRebuildKnowledge">Refresh Index</button>
+              </div>
+              <div class="hint">You can also place PDF, TXT, or Markdown files in <code>D:\BC Assistant\knowledge\</code>.</div>
+            </div>
+
+            <div class="card gallery-card">
+              <div class="card-heading">Saved Documents (<span id="ragChunkCount">0</span> sections)</div>
+              <div class="doc-list" id="ragDocList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Apps & Routines -->
+        <section class="tab-pane" id="tab-workflows">
+          <div class="split-grid">
+            <div class="card gallery-card">
+              <div class="card-heading">Routines</div>
+              <div id="workflowList" class="workflow-list"></div>
+              <hr class="sep" />
+              <div class="card-heading">New Routine</div>
+              <input type="text" id="wfName" placeholder="Routine name (e.g., editing_setup)" />
+              <input type="text" id="wfApps" placeholder="Apps comma-separated (e.g., OBS Studio, Discord)" />
+              <input type="text" id="wfUrls" placeholder="Websites comma-separated" />
+              <label class="checkbox-row">
+                <input type="checkbox" id="wfEco" /> Switch BC to Power Saver while running this routine
+              </label>
+              <button class="btn btn-primary" id="btnSaveWorkflow">Save Routine</button>
+            </div>
+
+            <div class="card gallery-card">
+              <div class="card-heading">Installed Apps</div>
+              <input type="text" id="appSearchInput" placeholder="Search installed apps..." />
+              <div class="app-list" id="installedAppsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: Preferences & Models -->
+        <section class="tab-pane" id="tab-settings">
+          <div class="split-grid">
+            <div class="card form-card">
+              <div class="card-heading">Voice &amp; Listening Preferences</div>
+              <label>BC Voice
+                <select id="setKokoroVoice">
+                  <option value="bm_george">George (Warm British)</option>
+                  <option value="bm_daniel">Daniel (Calm British)</option>
+                  <option value="bm_lewis">Lewis (Crisp British)</option>
+                  <option value="am_michael">Michael (Warm American)</option>
+                  <option value="am_adam">Adam (Clear American)</option>
+                  <option value="af_heart">Heart (Natural Female)</option>
+                  <option value="bf_emma">Emma (British Female)</option>
+                </select>
+              </label>
+              <label>Speaking Pace (<span id="lblVoiceSpeed">1.05</span>x)
+                <input type="range" id="setVoiceSpeed" min="0.85" max="1.30" step="0.05" value="1.05" />
+              </label>
+              <label>Reply Pause Timing (<span id="lblSilence">0.90</span>s)
+                <input type="range" id="setSilence" min="0.45" max="1.50" step="0.05" value="0.90" />
+              </label>
+              <div class="two-col">
+                <label>Hearing Accuracy
+                  <select id="setWhisperModel">
+                    <option value="base">Fast &amp; Light (Recommended)</option>
+                    <option value="small">Higher Detail (More CPU)</option>
+                  </select>
+                </label>
+                <label>Spoken Language
+                  <select id="setSttLang">
+                    <option value="en">English (Fastest)</option>
+                    <option value="auto">Auto (English / Malayalam)</option>
+                  </select>
+                </label>
+              </div>
+              <label>Preferred Chat Model
+                <select id="setPrimaryModel">
+                  <option value="qwen3-4b">Qwen3 4B (Fast &amp; Light - Recommended)</option>
+                  <option value="qwen3-8b">Qwen3 8B (Higher Detail)</option>
+                  <option value="llama-3.1-8b">Llama 3.1 8B</option>
+                </select>
+              </label>
+              <div class="row-actions">
+                <button class="btn btn-primary" id="btnApplySettings">Save Preferences</button>
+                <button class="btn" id="btnTestVoice">Test Voice</button>
+              </div>
+              <button class="btn" id="btnDesktopShortcut">Create Desktop Shortcut</button>
+            </div>
+
+            <div class="card gallery-card">
+              <div class="card-heading">Models &amp; Storage</div>
+              <div id="engineModelsInfo" class="engine-info">Loading...</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Lightbox preview modal -->
+  <div class="lightbox hidden" id="imageLightbox">
+    <div class="lightbox-inner">
+      <button class="btn lightbox-close" id="btnCloseLightbox">Close</button>
+      <img id="lightboxImg" src="" alt="Preview" />
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

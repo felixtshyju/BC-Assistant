@@ -1,0 +1,25 @@
+# Rust build outputs & compiled executables
+target/
+*.exe
+*.pdb
+
+# Local MinGW toolchain & runtime engine binaries / DLLs
+toolchain/
+engine/
+
+# Local AI model weights
+models/
+
+# Browser app profile & generated user media
+ui_profile/
+screenshots/
+thumbnails/
+
+# Personal user memory & generated search index
+config/memory.json
+config/knowledge_index.json
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
